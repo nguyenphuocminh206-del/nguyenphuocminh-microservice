@@ -8,7 +8,8 @@ export default function Header() {
     <header className="header">
       <div className="header-container">
         <Link to="/" className="brand-logo">
-          ☕ <span>Coffee Shop</span>
+          <span aria-hidden="true">🧋</span>
+          <span>Quán Nước</span>
         </Link>
         <nav className="nav-links">
           <NavLink

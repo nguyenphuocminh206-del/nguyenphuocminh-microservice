@@ -120,7 +120,7 @@ export default function ProductDetailPage() {
               {product.quantity > 0 ? `${product.quantity} phần` : "Còn hàng"}
             </p>
             <p>
-              <strong>Mô tả:</strong> Pha chế tươi mới theo yêu cầu tại quầy Barista của Coffee Shop.
+              <strong>Mô tả:</strong> Được pha chế tươi mới theo yêu cầu tại Quán Nước.
             </p>
           </div>
 

@@ -5,7 +5,8 @@ export default function AdminLayout() {
     <div className="admin-container">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <h2>☕ Cafe Admin</h2>
+          <span className="admin-brand-icon" aria-hidden="true">🧋</span>
+          <h2>Hai ly</h2>
           <p className="admin-brand-sub">Quản trị Microservices</p>
         </div>
         <nav className="admin-menu">
@@ -40,6 +41,12 @@ export default function AdminLayout() {
           >
             👥 Quản lý khách hàng
           </NavLink>
+          <NavLink
+            to="/admin/inventory"
+            className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}
+          >
+            📦 Quản lý kho
+          </NavLink>
           <div className="admin-menu-divider" />
           <Link to="/products" className="admin-nav-item">
             🛒 Xem trang Client
@@ -48,7 +55,7 @@ export default function AdminLayout() {
       </aside>
       <div className="admin-main">
         <header className="admin-header">
-          <h3>Hệ thống Quản trị Quán Cà Phê</h3>
+          <h3>Hệ thống Quản trị Quán Nước</h3>
           <Link to="/" className="btn-back-home">
             Về trang chủ
           </Link>

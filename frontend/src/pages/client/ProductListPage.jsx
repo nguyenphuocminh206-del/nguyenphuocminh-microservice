@@ -100,7 +100,7 @@ export default function ProductListPage() {
       <div className="products-container">
         <div className="page-header">
           <div>
-            <h2>📋 Thực Đơn Quán Cà Phê</h2>
+            <h2>📋 Thực Đơn Quán Nước</h2>
             <p>Chọn các món đồ uống và bánh ngọt yêu thích của bạn</p>
           </div>
           <input
