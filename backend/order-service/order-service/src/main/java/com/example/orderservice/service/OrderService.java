@@ -1,6 +1,8 @@
 package com.example.orderservice.service;
 
 import com.example.orderservice.client.ProductClient;
+import com.example.orderservice.dto.OrderCreatedMessage;
+import com.example.orderservice.dto.OrderItemMessage;
 import com.example.orderservice.dto.OrderItemRequest;
 import com.example.orderservice.dto.OrderItemResponse;
 import com.example.orderservice.dto.OrderRequest;
@@ -11,11 +13,14 @@ import com.example.orderservice.dto.ProductResponse;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.exception.ResourceNotFoundException;
+import com.example.orderservice.messaging.OrderEventProducer;
 import com.example.orderservice.repository.OrderItemRepository;
 import com.example.orderservice.repository.OrderRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -28,13 +33,16 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final ProductClient productClient;
+    private final OrderEventProducer orderEventProducer;
 
     public OrderService(OrderRepository orderRepository,
                         OrderItemRepository orderItemRepository,
-                        ProductClient productClient) {
+                        ProductClient productClient,
+                        OrderEventProducer orderEventProducer) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.productClient = productClient;
+        this.orderEventProducer = orderEventProducer;
     }
 
     public ProductResponse getProduct(Long productId) {
@@ -95,6 +103,12 @@ public class OrderService {
             // Gọi Product Service (Menu Service) để lấy thông tin và đơn giá
             ProductResponse product = productClient.getById(item.productId());
 
+            // Kiểm tra tồn kho (giao tiếp đồng bộ bằng RestClient) trước khi nhận đơn
+            if (product.quantity() != null && product.quantity() < item.quantity()) {
+                throw new IllegalArgumentException("Món \"" + product.name()
+                        + "\" không đủ số lượng (còn " + product.quantity() + ")");
+            }
+
             // Tính thành tiền: đơn giá x số lượng
             BigDecimal amount = product.price().multiply(BigDecimal.valueOf(item.quantity()));
 
@@ -118,8 +132,32 @@ public class OrderService {
         // 4. Lưu danh sách chi tiết đơn hàng (order_items)
         List<OrderItem> savedItems = orderItemRepository.saveAll(orderItems);
 
-        // 5. Trả về OrderResponse
+        // 5. Gửi Message bất đồng bộ sang Menu Service (Inventory) để trừ tồn kho
+        //    Chỉ gửi sau khi giao dịch lưu đơn hàng đã commit thành công
+        OrderCreatedMessage message = new OrderCreatedMessage(
+                savedOrder.getId(),
+                savedOrder.getCustomerId(),
+                savedItems.stream()
+                        .map(i -> new OrderItemMessage(i.getProductId(), i.getQuantity()))
+                        .toList()
+        );
+        publishAfterCommit(message);
+
+        // 6. Trả về OrderResponse
         return toResponse(savedOrder, savedItems);
+    }
+
+    private void publishAfterCommit(OrderCreatedMessage message) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    orderEventProducer.sendOrderCreated(message);
+                }
+            });
+        } else {
+            orderEventProducer.sendOrderCreated(message);
+        }
     }
 
     public List<OrderResponse> getAll() {
