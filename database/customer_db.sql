@@ -34,10 +34,10 @@ CREATE TABLE IF NOT EXISTS `customer_addresses` (
 -- Dữ liệu mẫu (Sample Data)
 -- ===================================================
 INSERT INTO `customers` (`name`, `email`, `phone`, `address`) VALUES
-('Đào Thành Nhật', 'thanhnhat@gmail.com', '0912345678', 'TP. Hồ Chí Minh'),
+('nguyễn phước minh', 'nguyenphuocminh206@gmail.com', '0912345678', 'TP. Hồ Chí Minh'),
 ('Trần Văn B', 'tranvanb@gmail.com', '0987654321', 'Hà Nội');
 
 INSERT INTO `customer_addresses` (`customer_id`, `recipient_name`, `phone`, `street_address`, `city`, `is_default`) VALUES
-(1, 'Đào Thành Nhật', '0912345678', '123 Đường Lê Lợi, Phường Bến Nghé, Quận 1', 'TP. Hồ Chí Minh', TRUE),
-(1, 'Văn phòng Nhật', '0912345678', '456 Đường Nguyễn Huệ, Phường Bến Nghé, Quận 1', 'TP. Hồ Chí Minh', FALSE),
+(1, 'Nguyễn Phước Minh', '0912345678', '123 Đường Lê Lợi, Phường Bến Nghé, Quận 1', 'TP. Hồ Chí Minh', TRUE),
+(1, 'Văn Phòng Nhật', '0912345678', '456 Đường Nguyễn Huệ, Phường Bến Nghé, Quận 1', 'TP. Hồ Chí Minh', FALSE),
 (2, 'Trần Văn B', '0987654321', '78 Phố Huế, Hoàn Kiếm', 'Hà Nội', TRUE);
